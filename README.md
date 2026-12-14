@@ -10,7 +10,7 @@ Jogo da memória 4x4 desenvolvido em Java para execução no terminal, construí
 
 ## Demonstração
 
-🎥 [Assistir vídeo de demonstração do jogo](assets/video_jogo_memoria.mp4)
+![Demonstração do Jogo da Memória](assets/demo_jogo_memoria.gif)
 
 ## Funcionalidades
 
