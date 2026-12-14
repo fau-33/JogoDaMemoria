@@ -6,6 +6,9 @@ public class Tabuleiro {
     }
 
     public void exibir(int paresEncontrados, int errosConsecutivos) {
+        System.out.print("\033[H\033[2J");
+        System.out.flush();
+
         System.out.println("JOGO DA MEMÓRIA");
         System.out.println("Pares encontrados: " + paresEncontrados + "/" +
                 baralho.retornaQuantidadeDePares());

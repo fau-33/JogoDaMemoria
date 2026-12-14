@@ -19,7 +19,7 @@ public class JogoMemoria {
     private void iniciarPartida() {
         baralho = new Baralho();
         baralho.iniciarBaralho();
-        // baralho.embaralharCartas();
+        baralho.embaralharCartas();
 
         tabuleiro = new Tabuleiro();
         tabuleiro.colocarBaralho(baralho);
@@ -30,10 +30,12 @@ public class JogoMemoria {
 
     private void jogarPartida() {
         while (!retornaSeTodosOsParesForamEncontrados() && !retornaSeLimiteDeErrosFoiAtingido()) {
-            tabuleiro.exibir(paresEncontrados, errosConsecutivos);
+            atualizarTela(paresEncontrados, errosConsecutivos);
+
             int primeiraCarta = escolherPrimeiraCarta();
             baralho.virarCarta(primeiraCarta);
-            tabuleiro.exibir(paresEncontrados, errosConsecutivos);
+
+            atualizarTela(paresEncontrados, errosConsecutivos);
 
             int segundaCarta = escolherSegundaCarta(primeiraCarta);
             baralho.virarCarta(segundaCarta);
@@ -41,22 +43,34 @@ public class JogoMemoria {
             boolean acertou = retornaSeCartasFormamPar(primeiraCarta, segundaCarta);
             registrarResultadoDaJogada(primeiraCarta, segundaCarta, acertou);
 
-            tabuleiro.exibir(paresEncontrados, errosConsecutivos);
+            atualizarTela(paresEncontrados, errosConsecutivos);
 
             if (acertou) {
                 System.out.println("Você encontrou um par!");
             } else {
                 System.out.println("As cartas são diferentes.");
-                baralho.esconderCartasNaoEncontradas();
+
+                try {
+                    Thread.sleep(1500);
+                    baralho.esconderCartasNaoEncontradas();
+                } catch (InterruptedException e) {
+                    throw new RuntimeException(e);
+                }
             }
         }
 
         if (retornaSeTodosOsParesForamEncontrados()) {
+            limparTela();
             tabuleiro.exibir(paresEncontrados, errosConsecutivos);
             System.out.println("Parabéns! Você encontrou todos os pares!");
         } else {
             System.out.println("Fim de jogo! Você errou 5 vezes consecutivas.");
         }
+    }
+
+    private void atualizarTela(int paresEncontrados, int errosConsecutivos) {
+        limparTela();
+        tabuleiro.exibir(paresEncontrados, errosConsecutivos);
     }
 
     private int escolherPrimeiraCarta() {
@@ -119,5 +133,10 @@ public class JogoMemoria {
 
     private boolean retornaSeLimiteDeErrosFoiAtingido() {
         return errosConsecutivos == LIMITE_DE_ERROS;
+    }
+
+    private void limparTela() {
+        System.out.print("\033[H\033[2J\033[3J");
+        System.out.flush();
     }
 }

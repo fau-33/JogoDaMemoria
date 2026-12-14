@@ -11,12 +11,18 @@ public class Entrada {
         while (true) {
             System.out.print(mensagem);
             String texto = scanner.nextLine();
+
             try {
                 return Integer.parseInt(texto);
             } catch (NumberFormatException e) {
                 System.out.println("Digite apenas um número.");
             }
         }
+    }
+
+    public String lerTexto(String mensagem) {
+        System.out.print(mensagem);
+        return scanner.nextLine();
     }
 
     public void fechar() {
