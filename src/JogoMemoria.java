@@ -1,63 +1,123 @@
 public class JogoMemoria {
+    private static final int LIMITE_DE_ERROS = 5;
+
     private Baralho baralho;
     private Tabuleiro tabuleiro;
     private Entrada entrada;
-    private boolean[] cartasEncontradas;
     private int paresEncontrados;
+    private int errosConsecutivos;
 
     public void iniciar() {
-        baralho = new Baralho();
-        baralho.iniciarBaralho();
-        baralho.embaralharCartas();
-
-        tabuleiro = new Tabuleiro();
-        tabuleiro.colocarBaralho(baralho);
-        cartasEncontradas = new boolean[baralho.retornaQuantidadeDeCartas()];
-
         entrada = new Entrada();
         entrada.iniciar();
 
-        while (paresEncontrados < baralho.retornaQuantidadeDePares()) {
-            tabuleiro.exibir();
-            int primeira = escolherCarta("Escolha a primeira carta (1 a 16): ", -1);
-            baralho.retornaCarta(primeira).defineVirada(true);
-            tabuleiro.exibir();
-
-            int segunda = escolherCarta("Escolha a segunda carta (1 a 16): ", primeira);
-            baralho.retornaCarta(segunda).defineVirada(true);
-            tabuleiro.exibir();
-
-            Carta carta1 = baralho.retornaCarta(primeira);
-            Carta carta2 = baralho.retornaCarta(segunda);
-            if (carta1.retornaIdentificador() == carta2.retornaIdentificador()) {
-                cartasEncontradas[primeira - 1] = true;
-                cartasEncontradas[segunda - 1] = true;
-                paresEncontrados++;
-                System.out.println("Você encontrou um par!");
-            } else {
-                System.out.println("As cartas são diferentes.");
-                carta1.defineVirada(false);
-                carta2.defineVirada(false);
-            }
-        }
-
-        tabuleiro.exibir();
-        System.out.println("Parabéns! Você encontrou todos os pares!");
+        iniciarPartida();
+        jogarPartida();
         entrada.fechar();
     }
 
-    private int escolherCarta(String mensagem, int outraCarta) {
+    private void iniciarPartida() {
+        baralho = new Baralho();
+        baralho.iniciarBaralho();
+        // baralho.embaralharCartas();
+
+        tabuleiro = new Tabuleiro();
+        tabuleiro.colocarBaralho(baralho);
+
+        paresEncontrados = 0;
+        errosConsecutivos = 0;
+    }
+
+    private void jogarPartida() {
+        while (!retornaSeTodosOsParesForamEncontrados() && !retornaSeLimiteDeErrosFoiAtingido()) {
+            tabuleiro.exibir(paresEncontrados, errosConsecutivos);
+            int primeiraCarta = escolherPrimeiraCarta();
+            baralho.virarCarta(primeiraCarta);
+            tabuleiro.exibir(paresEncontrados, errosConsecutivos);
+
+            int segundaCarta = escolherSegundaCarta(primeiraCarta);
+            baralho.virarCarta(segundaCarta);
+
+            boolean acertou = retornaSeCartasFormamPar(primeiraCarta, segundaCarta);
+            registrarResultadoDaJogada(primeiraCarta, segundaCarta, acertou);
+
+            tabuleiro.exibir(paresEncontrados, errosConsecutivos);
+
+            if (acertou) {
+                System.out.println("Você encontrou um par!");
+            } else {
+                System.out.println("As cartas são diferentes.");
+                baralho.esconderCartasNaoEncontradas();
+            }
+        }
+
+        if (retornaSeTodosOsParesForamEncontrados()) {
+            tabuleiro.exibir(paresEncontrados, errosConsecutivos);
+            System.out.println("Parabéns! Você encontrou todos os pares!");
+        } else {
+            System.out.println("Fim de jogo! Você errou 5 vezes consecutivas.");
+        }
+    }
+
+    private int escolherPrimeiraCarta() {
         while (true) {
-            int numero = entrada.lerNumero(mensagem);
+            int numero = entrada.lerNumero("Escolha a primeira carta (1 a 16): ");
+
             if (numero < 1 || numero > baralho.retornaQuantidadeDeCartas()) {
                 System.out.println("Escolha um número entre 1 e 16.");
-            } else if (numero == outraCarta) {
-                System.out.println("Escolha um número diferente da outra carta.");
-            } else if (cartasEncontradas[numero - 1]) {
+            } else if (!retornaSeCartaEstaDisponivel(numero)) {
                 System.out.println("Essa carta já faz parte de um par encontrado.");
             } else {
                 return numero;
             }
         }
+    }
+
+    private int escolherSegundaCarta(int primeiraCarta) {
+        while (true) {
+            int numero = entrada.lerNumero("Escolha a segunda carta (1 a 16): ");
+
+            if (numero < 1 || numero > baralho.retornaQuantidadeDeCartas()) {
+                System.out.println("Escolha um número entre 1 e 16.");
+            } else if (numero == primeiraCarta) {
+                System.out.println("Escolha um número diferente da primeira carta.");
+            } else if (!retornaSeCartaEstaDisponivel(numero)) {
+                System.out.println("Essa carta já faz parte de um par encontrado.");
+            } else {
+                return numero;
+            }
+        }
+    }
+
+    private boolean retornaSeCartaEstaDisponivel(int numero) {
+        Carta carta = baralho.retornaCarta(numero);
+        return carta != null && !carta.retornaEncontrada();
+    }
+
+    private boolean retornaSeCartasFormamPar(int primeira, int segunda) {
+        Carta carta1 = baralho.retornaCarta(primeira);
+        Carta carta2 = baralho.retornaCarta(segunda);
+        return carta1.retornaIdentificador() == carta2.retornaIdentificador();
+    }
+
+    private void registrarResultadoDaJogada(int primeira, int segunda, boolean acertou) {
+        if (acertou) {
+            Carta carta1 = baralho.retornaCarta(primeira);
+            Carta carta2 = baralho.retornaCarta(segunda);
+            carta1.defineEncontrada(true);
+            carta2.defineEncontrada(true);
+            paresEncontrados++;
+            errosConsecutivos = 0;
+        } else {
+            errosConsecutivos++;
+        }
+    }
+
+    private boolean retornaSeTodosOsParesForamEncontrados() {
+        return paresEncontrados == baralho.retornaQuantidadeDePares();
+    }
+
+    private boolean retornaSeLimiteDeErrosFoiAtingido() {
+        return errosConsecutivos == LIMITE_DE_ERROS;
     }
 }

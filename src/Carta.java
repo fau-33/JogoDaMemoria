@@ -1,6 +1,7 @@
 public class Carta {
     private final int identificador;
     private final String emoji;
+    private boolean encontrada;
     private boolean virada;
 
     public Carta(int identificador, String emoji) {
@@ -12,6 +13,14 @@ public class Carta {
         return identificador;
     }
 
+    public String retornaEmoji() {
+        return emoji;
+    }
+
+    public boolean retornaEncontrada() {
+        return encontrada;
+    }
+
     public boolean retornaVirada() {
         return virada;
     }
@@ -20,7 +29,7 @@ public class Carta {
         this.virada = virada;
     }
 
-    public String retornaEmoji() {
-        return emoji;
+    public void defineEncontrada(boolean encontrada) {
+        this.encontrada = encontrada;
     }
 }

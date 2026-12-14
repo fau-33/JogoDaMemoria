@@ -37,6 +37,18 @@ public class Baralho {
         return cartas.size() / 2;
     }
 
+    public void virarCarta(int numero) {
+        retornaCarta(numero).defineVirada(true);
+    }
+
+    public void esconderCartasNaoEncontradas() {
+        for (Carta carta : cartas) {
+            if (!carta.retornaEncontrada()) {
+                carta.defineVirada(false);
+            }
+        }
+    }
+
     private void adicionarPar(int identificador, String emoji) {
         cartas.add(new Carta(identificador, emoji));
         cartas.add(new Carta(identificador, emoji));
