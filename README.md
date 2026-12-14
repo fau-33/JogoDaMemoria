@@ -26,6 +26,14 @@ Jogo da memória 4x4 desenvolvido em Java para execução no terminal, construí
 - Java 21 (JDK)
 - IntelliJ IDEA
 
+## Jogar online no Replit
+
+Você pode executar e jogar diretamente pelo navegador sem instalar nada:
+
+[![Executar no Replit](https://replit.com/badge/github/fau-33/JogoDaMemoria)](https://replit.com/github/fau-33/JogoDaMemoria)
+
+Link direto: https://replit.com/github/fau-33/JogoDaMemoria
+
 ## Como executar
 
 Clone o repositório e execute pelo terminal (recomendado para suporte a limpeza de tela ANSI e emojis coloridos):
