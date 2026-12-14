@@ -1,5 +1,6 @@
 ### IntelliJ IDEA ###
 out/
+*.class
 .idea/
 *.iml
 !**/src/main/**/out/

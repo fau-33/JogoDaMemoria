@@ -1,6 +1,16 @@
 # Jogo da Memória em Java (Terminal)
 
+![Java](https://img.shields.io/badge/Java-21-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
+![POO](https://img.shields.io/badge/Arquitetura-POO-0A66C2?style=for-the-badge)
+![Terminal](https://img.shields.io/badge/Interface-Terminal%20ANSI-181717?style=for-the-badge&logo=gnubash&logoColor=white)
+
+![Jogo da Memória em Java](assets/jogo_memoria_java_devmedia.jpeg)
+
 Jogo da memória 4x4 desenvolvido em Java para execução no terminal, construído passo a passo seguindo a trilha da DevMedia com foco em Programação Orientada a Objetos e separação de responsabilidades.
+
+## Demonstração
+
+🎥 [Assistir vídeo de demonstração do jogo](assets/video_jogo_memoria.mp4)
 
 ## Funcionalidades
 
