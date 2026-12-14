@@ -4,12 +4,13 @@ public class Main {
         baralho.iniciarBaralho();
         baralho.embaralharCartas();
 
-        System.out.println("Cartas: " + baralho.retornaQuantidadeDeCartas());
-        System.out.println("Pares: " + baralho.retornaQuantidadeDePares());
+        Tabuleiro tabuleiro = new Tabuleiro();
+        tabuleiro.colocarBaralho(baralho);
+        tabuleiro.exibir();
 
-        for (int numero = 1; numero <= baralho.retornaQuantidadeDeCartas(); numero++) {
-            Carta carta = baralho.retornaCarta(numero);
-            System.out.printf("Posição %02d: %s%n", numero, carta.retornaEmoji());
-        }
+        baralho.retornaCarta(1).defineVirada(true);
+        baralho.retornaCarta(2).defineVirada(true);
+
+        tabuleiro.exibir();
     }
 }
