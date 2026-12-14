@@ -1,4 +1,5 @@
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class Baralho {
@@ -15,6 +16,10 @@ public class Baralho {
         adicionarPar(6, "🏀");
         adicionarPar(7, "🌟");
         adicionarPar(8, "✨");
+    }
+
+    public void embaralharCartas() {
+        Collections.shuffle(cartas);
     }
 
     public Carta retornaCarta(int numero) {
