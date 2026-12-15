@@ -5,14 +5,16 @@ public class Tabuleiro {
         this.baralho = baralho;
     }
 
-    public void exibir(int paresEncontrados, int errosConsecutivos) {
+    public void exibir(int paresEncontrados, int errosConsecutivos, int limiteDeErros, int jogadas, int errosTotais) {
         System.out.print("\033[H\033[2J");
         System.out.flush();
 
         System.out.println("JOGO DA MEMÓRIA");
         System.out.println("Pares encontrados: " + paresEncontrados + "/" +
                 baralho.retornaQuantidadeDePares());
-        System.out.println("Erros consecutivos: " + errosConsecutivos + "/5\n");
+        System.out.println("Erros consecutivos: " + errosConsecutivos + "/" + limiteDeErros);
+        System.out.println("Jogadas: " + jogadas);
+        System.out.println("Erros totais: " + errosTotais + "\n");
 
         for (int numero = 1; numero <= baralho.retornaQuantidadeDeCartas(); numero++) {
             Carta carta = baralho.retornaCarta(numero);

@@ -1,18 +1,27 @@
 public class JogoMemoria {
-    private static final int LIMITE_DE_ERROS = 5;
-
     private Baralho baralho;
     private Tabuleiro tabuleiro;
     private Entrada entrada;
     private int paresEncontrados;
     private int errosConsecutivos;
+    private int jogadas;
+    private int errosTotais;
+    private int limiteDeErros;
+    private int melhorResultado = 0;
+    private long inicioDaPartida;
 
     public void iniciar() {
         entrada = new Entrada();
         entrada.iniciar();
 
-        iniciarPartida();
-        jogarPartida();
+        boolean jogarNovamente;
+        do {
+            iniciarPartida();
+            jogarPartida();
+            jogarNovamente = desejaJogarNovamente();
+        } while (jogarNovamente);
+
+        System.out.println("Obrigado por jogar! Até a próxima.");
         entrada.fechar();
     }
 
@@ -26,16 +35,48 @@ public class JogoMemoria {
 
         paresEncontrados = 0;
         errosConsecutivos = 0;
+        jogadas = 0;
+        errosTotais = 0;
+
+        escolherNivel();
+        inicioDaPartida = System.currentTimeMillis();
+    }
+
+    private void escolherNivel() {
+        limparTela();
+        System.out.println("JOGO DA MEMÓRIA");
+        System.out.println("Escolha o nível de dificuldade:");
+        System.out.println("[1] Fácil (8 erros consecutivos)");
+        System.out.println("[2] Médio (5 erros consecutivos)");
+        System.out.println("[3] Difícil (3 erros consecutivos)\n");
+
+        while (true) {
+            int opcao = entrada.lerNumero("Digite a opção desejada (1 a 3): ");
+
+            switch (opcao) {
+                case 1:
+                    limiteDeErros = 8;
+                    return;
+                case 2:
+                    limiteDeErros = 5;
+                    return;
+                case 3:
+                    limiteDeErros = 3;
+                    return;
+                default:
+                    System.out.println("Opção inválida. Escolha 1, 2 ou 3.");
+            }
+        }
     }
 
     private void jogarPartida() {
         while (!retornaSeTodosOsParesForamEncontrados() && !retornaSeLimiteDeErrosFoiAtingido()) {
-            atualizarTela(paresEncontrados, errosConsecutivos);
+            atualizarTela();
 
             int primeiraCarta = escolherPrimeiraCarta();
             baralho.virarCarta(primeiraCarta);
 
-            atualizarTela(paresEncontrados, errosConsecutivos);
+            atualizarTela();
 
             int segundaCarta = escolherSegundaCarta(primeiraCarta);
             baralho.virarCarta(segundaCarta);
@@ -43,7 +84,7 @@ public class JogoMemoria {
             boolean acertou = retornaSeCartasFormamPar(primeiraCarta, segundaCarta);
             registrarResultadoDaJogada(primeiraCarta, segundaCarta, acertou);
 
-            atualizarTela(paresEncontrados, errosConsecutivos);
+            atualizarTela();
 
             if (acertou) {
                 System.out.println("Você encontrou um par!");
@@ -59,18 +100,31 @@ public class JogoMemoria {
             }
         }
 
+        long segundos = (System.currentTimeMillis() - inicioDaPartida) / 1000;
+
         if (retornaSeTodosOsParesForamEncontrados()) {
-            limparTela();
-            tabuleiro.exibir(paresEncontrados, errosConsecutivos);
-            System.out.println("Parabéns! Você encontrou todos os pares!");
+            atualizarTela();
+
+            if (melhorResultado == 0 || jogadas < melhorResultado) {
+                melhorResultado = jogadas;
+            }
+
+            System.out.println("Parabéns! Você encontrou todos os pares em " + jogadas + " jogadas!");
+            System.out.println("Melhor resultado da sessão: " + melhorResultado + " jogadas.");
         } else {
-            System.out.println("Fim de jogo! Você errou 5 vezes consecutivas.");
+            System.out.println("Fim de jogo! Você errou " + limiteDeErros + " vezes consecutivas.");
         }
+
+        System.out.println("Tempo de jogo: " + segundos + " segundos");
     }
 
-    private void atualizarTela(int paresEncontrados, int errosConsecutivos) {
+    private boolean desejaJogarNovamente() {
+        return entrada.lerConfirmacao("\nDeseja jogar novamente? (S/N): ");
+    }
+
+    private void atualizarTela() {
         limparTela();
-        tabuleiro.exibir(paresEncontrados, errosConsecutivos);
+        tabuleiro.exibir(paresEncontrados, errosConsecutivos, limiteDeErros, jogadas, errosTotais);
     }
 
     private int escolherPrimeiraCarta() {
@@ -115,6 +169,8 @@ public class JogoMemoria {
     }
 
     private void registrarResultadoDaJogada(int primeira, int segunda, boolean acertou) {
+        jogadas++;
+
         if (acertou) {
             Carta carta1 = baralho.retornaCarta(primeira);
             Carta carta2 = baralho.retornaCarta(segunda);
@@ -124,6 +180,7 @@ public class JogoMemoria {
             errosConsecutivos = 0;
         } else {
             errosConsecutivos++;
+            errosTotais++;
         }
     }
 
@@ -132,7 +189,7 @@ public class JogoMemoria {
     }
 
     private boolean retornaSeLimiteDeErrosFoiAtingido() {
-        return errosConsecutivos == LIMITE_DE_ERROS;
+        return errosConsecutivos == limiteDeErros;
     }
 
     private void limparTela() {
