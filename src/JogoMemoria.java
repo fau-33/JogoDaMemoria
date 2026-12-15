@@ -7,6 +7,7 @@ public class JogoMemoria {
     private int jogadas;
     private int errosTotais;
     private int limiteDeErros;
+    private String nivelDificuldade;
     private int melhorResultado = 0;
     private long inicioDaPartida;
 
@@ -55,12 +56,15 @@ public class JogoMemoria {
 
             switch (opcao) {
                 case 1:
+                    nivelDificuldade = "Fácil";
                     limiteDeErros = 8;
                     return;
                 case 2:
+                    nivelDificuldade = "Médio";
                     limiteDeErros = 5;
                     return;
                 case 3:
+                    nivelDificuldade = "Difícil";
                     limiteDeErros = 3;
                     return;
                 default:
@@ -87,8 +91,15 @@ public class JogoMemoria {
             atualizarTela();
 
             if (acertou) {
+                if (retornaSeTodosOsParesForamEncontrados()) {
+                    break;
+                }
                 System.out.println("Você encontrou um par!");
             } else {
+                if (retornaSeLimiteDeErrosFoiAtingido()) {
+                    break;
+                }
+
                 System.out.println("As cartas são diferentes.");
 
                 try {
@@ -103,19 +114,31 @@ public class JogoMemoria {
         long segundos = (System.currentTimeMillis() - inicioDaPartida) / 1000;
 
         if (retornaSeTodosOsParesForamEncontrados()) {
-            atualizarTela();
-
             if (melhorResultado == 0 || jogadas < melhorResultado) {
                 melhorResultado = jogadas;
             }
-
-            System.out.println("Parabéns! Você encontrou todos os pares em " + jogadas + " jogadas!");
-            System.out.println("Melhor resultado da sessão: " + melhorResultado + " jogadas.");
-        } else {
-            System.out.println("Fim de jogo! Você errou " + limiteDeErros + " vezes consecutivas.");
         }
 
+        exibirResumoFinal(segundos);
+    }
+
+    private void exibirResumoFinal(long segundos) {
+        if (retornaSeTodosOsParesForamEncontrados()) {
+            System.out.println("Parabéns! Você encontrou todos os pares em " + jogadas + " jogadas!");
+        } else {
+            System.out.println("Fim de jogo! Você atingiu o limite de " + limiteDeErros + " erros consecutivos.");
+        }
+
+        System.out.println("\n========== RESUMO DA PARTIDA ==========");
+        System.out.println("Dificuldade: " + nivelDificuldade);
+        System.out.println("Pares encontrados: " + paresEncontrados + "/" + baralho.retornaQuantidadeDePares());
+        System.out.println("Total de jogadas: " + jogadas);
+        System.out.println("Erros totais: " + errosTotais);
         System.out.println("Tempo de jogo: " + segundos + " segundos");
+        if (melhorResultado > 0) {
+            System.out.println("Melhor resultado da sessão: " + melhorResultado + " jogadas");
+        }
+        System.out.println("=======================================");
     }
 
     private boolean desejaJogarNovamente() {
@@ -189,7 +212,7 @@ public class JogoMemoria {
     }
 
     private boolean retornaSeLimiteDeErrosFoiAtingido() {
-        return errosConsecutivos == limiteDeErros;
+        return errosConsecutivos >= limiteDeErros;
     }
 
     private void limparTela() {
